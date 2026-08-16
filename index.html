@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linea Murano Art — Display Control</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#080a0c;color:#eee;font-family:Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:34px} h1{font-weight:300;letter-spacing:.12em}
+.sub{color:#8e959c;margin-bottom:30px} .display{background:#111418;border:1px solid #2b3036;border-radius:18px;padding:24px;margin:18px 0}
+.row{display:grid;grid-template-columns:150px 1fr 140px 140px;gap:12px;align-items:center}
+select,input,button{height:48px;border-radius:10px;border:1px solid #3b4148;background:#171b20;color:#fff;padding:0 14px}
+button{cursor:pointer;font-weight:700} .apply{border-color:#3379a9} .standby{border-color:#9a332f}
+.status{font-size:13px;color:#8e959c;margin-top:12px} .on{color:#6bd18b}
+.pages{margin-top:32px;padding-top:25px;border-top:1px solid #252a30}
+.addrow{display:grid;grid-template-columns:1fr 2fr 120px;gap:10px}
+@media(max-width:750px){.row,.addrow{grid-template-columns:1fr}}
+</style>
+</head><body><div class="wrap">
+<h1>LINEA MURANO ART</h1><div class="sub">DISPLAY CONTROL PANEL</div>
+
+<div class="display"><div class="row">
+<strong>DISPLAY 1</strong><select id="sel1"></select>
+<button class="apply" onclick="applyPage('display1','sel1')">APPLICA</button>
+<button class="standby" onclick="standby('display1')">STANDBY</button>
+</div><div class="status" id="status1">Stato: —</div></div>
+
+<div class="display"><div class="row">
+<strong>DISPLAY 2</strong><select id="sel2"></select>
+<button class="apply" onclick="applyPage('display2','sel2')">APPLICA</button>
+<button class="standby" onclick="standby('display2')">STANDBY</button>
+</div><div class="status" id="status2">Stato: —</div></div>
+
+<div class="pages"><h2>Pagine disponibili</h2>
+<div class="addrow"><input id="pageName" placeholder="Nome pagina">
+<input id="pageUrl" placeholder="https://...">
+<button onclick="addPage()">AGGIUNGI</button></div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBbIg0TWEdSs3hid2xaP7tBkrytqcIGDM0",
+  authDomain: "linea-murano-display.firebaseapp.com",
+  databaseURL: "https://linea-murano-display-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "linea-murano-display",
+  storageBucket: "linea-murano-display.firebasestorage.app",
+  messagingSenderId: "1056543125469",
+  appId: "1:1056543125469:web:464ec5e1c93f53f5fb1034"
+};
+const app=initializeApp(firebaseConfig), db=getDatabase(app);
+const defaults={
+ timer15:{name:"Timer 15",url:"https://lineamuranoart.github.io/timer15/"},
+ timer20:{name:"Timer 20",url:"https://lineamuranoart.github.io/timer20/"}
+};
+const pagesRef=ref(db,"pages");
+onValue(pagesRef,snap=>{
+ let pages=snap.val();
+ if(!pages){ set(pagesRef,defaults); pages=defaults; }
+ for(const id of ["sel1","sel2"]){
+  const el=document.getElementById(id); el.innerHTML="";
+  Object.entries(pages||{}).forEach(([key,p])=>{
+   const o=document.createElement("option"); o.value=p.url; o.textContent=p.name; el.appendChild(o);
+  });
+ }
+});
+function watchDisplay(name,statusId){
+ onValue(ref(db,"displays/"+name),snap=>{
+  const v=snap.val(); document.getElementById(statusId).innerHTML=v?.mode==="standby"?
+   'Stato: <span>STANDBY</span>':'Stato: <span class="on">'+(v?.name||"ATTIVO")+'</span>';
+ });
+}
+watchDisplay("display1","status1"); watchDisplay("display2","status2");
+window.applyPage=(display,selectId)=>{
+ const sel=document.getElementById(selectId);
+ set(ref(db,"displays/"+display),{mode:"page",name:sel.options[sel.selectedIndex]?.text||"Pagina",url:sel.value,updatedAt:Date.now()});
+};
+window.standby=(display)=>set(ref(db,"displays/"+display),{mode:"standby",updatedAt:Date.now()});
+window.addPage=()=>{
+ const name=document.getElementById("pageName").value.trim(), url=document.getElementById("pageUrl").value.trim();
+ if(!name||!url)return alert("Inserisci nome e URL");
+ const r=push(pagesRef); set(r,{name,url}); document.getElementById("pageName").value=""; document.getElementById("pageUrl").value="";
+};
+</script></body></html>
