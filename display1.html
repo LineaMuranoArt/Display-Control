@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linea Murano Display</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000} iframe{border:0;width:100%;height:100%;display:block} #standby{position:fixed;inset:0;background:#000;color:#777;display:none;align-items:center;justify-content:center;font:18px Arial;letter-spacing:.18em}</style>
+</head><body><iframe id="screen" allow="autoplay; fullscreen"></iframe><div id="standby">LINEA MURANO ART</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBbIg0TWEdSs3hid2xaP7tBkrytqcIGDM0",
+  authDomain: "linea-murano-display.firebaseapp.com",
+  databaseURL: "https://linea-murano-display-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "linea-murano-display",
+  storageBucket: "linea-murano-display.firebasestorage.app",
+  messagingSenderId: "1056543125469",
+  appId: "1:1056543125469:web:464ec5e1c93f53f5fb1034"
+};
+const app=initializeApp(firebaseConfig),db=getDatabase(app);
+const DISPLAY_ID="display1";
+const screen=document.getElementById("screen"), standby=document.getElementById("standby");
+let current="";
+onValue(ref(db,"displays/"+DISPLAY_ID),snap=>{
+ const v=snap.val();
+ if(!v||v.mode==="standby"){screen.style.display="none";standby.style.display="flex";return;}
+ standby.style.display="none";screen.style.display="block";
+ if(v.url && v.url!==current){current=v.url;screen.src=v.url;}
+});
+</script></body></html>
