@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linea Murano Art — Staff</title><style>
+:root{--bg:#080a0c;--panel:#111418;--line:#2c3239;--txt:#f3f4f5;--muted:#9299a1;--green:#64d486;--red:#a94540;--orange:#a86f35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:30px}.brand{font-size:30px;letter-spacing:.15em;font-weight:300}.sub{color:var(--muted);letter-spacing:.2em;font-size:12px;margin:8px 0 26px}
+.panel{background:#111418;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:grid;grid-template-columns:130px 1fr 120px 120px;gap:10px;align-items:center}
+select,input,button{min-height:46px;border-radius:9px;border:1px solid #3a4149;background:#171b20;color:#fff;padding:10px 12px}
+button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.quick{min-height:64px}
+.suspend{border-color:var(--orange)}.standby{border-color:var(--red)}.ok{border-color:#34794d}.blue{border-color:#2f7199}
+.status{margin-top:10px;color:var(--muted);font-size:13px}.status b{color:var(--green)}
+.form3{display:grid;grid-template-columns:1fr 2fr 120px;gap:10px}.list{margin-top:14px}.item{display:grid;grid-template-columns:1fr 2fr 100px 100px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #252b31}.small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.topbuttons{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+@media(max-width:820px){.grid,.row,.form3,.item{grid-template-columns:1fr}}
+.quick{min-height:78px;font-size:16px}</style></head><body>
+<div class="wrap"><div class="brand">LINEA MURANO ART</div><div class="sub">DISPLAY CONTROL · STAFF</div>
+<div class="grid">
+<div class="panel"><h2>DISPLAY 1</h2><div class="status" id="s1">Stato: —</div><div class="quickgrid" id="b1"></div><button class="quick standby" style="width:100%;margin-top:10px" onclick="standby('display1')">STANDBY</button></div>
+<div class="panel"><h2>DISPLAY 2</h2><div class="status" id="s2">Stato: —</div><div class="quickgrid" id="b2"></div><button class="quick standby" style="width:100%;margin-top:10px" onclick="standby('display2')">STANDBY</button></div>
+</div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import {getDatabase,ref,set,onValue} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBbIg0TWEdSs3hid2xaP7tBkrytqcIGDM0",
+  authDomain: "linea-murano-display.firebaseapp.com",
+  databaseURL: "https://linea-murano-display-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "linea-murano-display",
+  storageBucket: "linea-murano-display.firebasestorage.app",
+  messagingSenderId: "1056543125469",
+  appId: "1:1056543125469:web:464ec5e1c93f53f5fb1034"
+};
+const app=initializeApp(firebaseConfig),db=getDatabase(app),SUSPEND="https://lineamuranoart.github.io/Display-Control/suspension.html";
+function send(d,name,url){set(ref(db,"displays/"+d),{mode:"page",name,url,updatedAt:Date.now()});}
+function render(id,d,q){const b=document.getElementById(id);b.innerHTML="";Object.values(q||{}).forEach(x=>{const bt=document.createElement("button");bt.className="quick";bt.textContent=x.name;bt.onclick=()=>send(d,x.name,x.url);b.appendChild(bt);});const s=document.createElement("button");s.className="quick suspend";s.textContent="SOSPENDI DIMOSTRAZIONE";s.onclick=()=>send(d,"Dimostrazione sospesa",SUSPEND);b.appendChild(s);}
+onValue(ref(db,"quickButtons"),s=>{render("b1","display1",s.val());render("b2","display2",s.val());});
+window.standby=d=>set(ref(db,"displays/"+d),{mode:"standby",updatedAt:Date.now()});
+function watch(d,id){onValue(ref(db,"displays/"+d),s=>{const v=s.val();document.getElementById(id).textContent="Stato: "+(v?.mode==="standby"?"STANDBY":(v?.name||"—"));});}
+watch("display1","s1");watch("display2","s2");
+</script></body></html>

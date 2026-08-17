@@ -1,45 +1,49 @@
 <!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Linea Murano Art — Display Control</title>
-<style>
-*{box-sizing:border-box} body{margin:0;background:#080a0c;color:#eee;font-family:Arial,sans-serif}
-.wrap{max-width:1100px;margin:auto;padding:34px} h1{font-weight:300;letter-spacing:.12em}
-.sub{color:#8e959c;margin-bottom:30px} .display{background:#111418;border:1px solid #2b3036;border-radius:18px;padding:24px;margin:18px 0}
-.row{display:grid;grid-template-columns:150px 1fr 140px 140px;gap:12px;align-items:center}
-select,input,button{height:48px;border-radius:10px;border:1px solid #3b4148;background:#171b20;color:#fff;padding:0 14px}
-button{cursor:pointer;font-weight:700} .apply{border-color:#3379a9} .standby{border-color:#9a332f}
-.status{font-size:13px;color:#8e959c;margin-top:12px} .on{color:#6bd18b}
-.pages{margin-top:32px;padding-top:25px;border-top:1px solid #252a30}
-.addrow{display:grid;grid-template-columns:1fr 2fr 120px;gap:10px}
-@media(max-width:750px){.row,.addrow{grid-template-columns:1fr}}
-</style>
-</head><body><div class="wrap">
-<h1>LINEA MURANO ART</h1><div class="sub">DISPLAY CONTROL PANEL</div>
-
-<div class="display"><div class="row">
-<strong>DISPLAY 1</strong><select id="sel1"></select>
-<button class="apply" onclick="applyPage('display1','sel1')">APPLICA</button>
-<button class="standby" onclick="standby('display1')">STANDBY</button>
-</div><div class="status" id="status1">Stato: —</div></div>
-
-<div class="display"><div class="row">
-<strong>DISPLAY 2</strong><select id="sel2"></select>
-<button class="apply" onclick="applyPage('display2','sel2')">APPLICA</button>
-<button class="standby" onclick="standby('display2')">STANDBY</button>
-</div><div class="status" id="status2">Stato: —</div></div>
-
-<div class="pages"><h2>Pagine disponibili</h2>
-<div class="addrow"><input id="pageName" placeholder="Nome pagina">
-<input id="pageUrl" placeholder="https://...">
-<button onclick="addPage()">AGGIUNGI</button></div>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linea Murano Art — Admin</title><style>
+:root{--bg:#080a0c;--panel:#111418;--line:#2c3239;--txt:#f3f4f5;--muted:#9299a1;--green:#64d486;--red:#a94540;--orange:#a86f35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:30px}.brand{font-size:30px;letter-spacing:.15em;font-weight:300}.sub{color:var(--muted);letter-spacing:.2em;font-size:12px;margin:8px 0 26px}
+.panel{background:#111418;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:grid;grid-template-columns:130px 1fr 120px 120px;gap:10px;align-items:center}
+select,input,button{min-height:46px;border-radius:9px;border:1px solid #3a4149;background:#171b20;color:#fff;padding:10px 12px}
+button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}.quick{min-height:64px}
+.suspend{border-color:var(--orange)}.standby{border-color:var(--red)}.ok{border-color:#34794d}.blue{border-color:#2f7199}
+.status{margin-top:10px;color:var(--muted);font-size:13px}.status b{color:var(--green)}
+.form3{display:grid;grid-template-columns:1fr 2fr 120px;gap:10px}.list{margin-top:14px}.item{display:grid;grid-template-columns:1fr 2fr 100px 100px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #252b31}.small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.topbuttons{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+@media(max-width:820px){.grid,.row,.form3,.item{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<div class="brand">LINEA MURANO ART</div><div class="sub">DISPLAY CONTROL · ADMIN</div>
+<div class="topbuttons">
+<button class="standby" onclick="allStandby()">TUTTI STANDBY</button>
+<button class="suspend" onclick="allSuspend()">TUTTI SOSPESI</button>
 </div>
+
+<div class="grid">
+<div class="panel"><h2>DISPLAY 1</h2>
+<div class="row"><strong>Pagina</strong><select id="sel1"></select><button class="blue" onclick="applySelected('display1','sel1')">APPLICA</button><button class="standby" onclick="standby('display1')">STANDBY</button></div>
+<div class="status" id="st1">Stato: —</div><div class="quickgrid" id="q1"></div></div>
+
+<div class="panel"><h2>DISPLAY 2</h2>
+<div class="row"><strong>Pagina</strong><select id="sel2"></select><button class="blue" onclick="applySelected('display2','sel2')">APPLICA</button><button class="standby" onclick="standby('display2')">STANDBY</button></div>
+<div class="status" id="st2">Stato: —</div><div class="quickgrid" id="q2"></div></div>
+</div>
+
+<div class="panel"><h2>PAGINE DISPONIBILI</h2>
+<div class="form3"><input id="pname" placeholder="Nome pagina"><input id="purl" placeholder="https://..."><button class="ok" onclick="addPage()">AGGIUNGI</button></div>
+<div class="list" id="plist"></div></div>
+
+<div class="panel"><h2>PULSANTI RAPIDI STAFF</h2>
+<div class="form3"><input id="qname" placeholder="Nome pulsante"><input id="qurl" placeholder="https://..."><button class="ok" onclick="addQuick()">AGGIUNGI</button></div>
+<div class="small" style="margin-top:8px">I pulsanti rapidi compaiono anche nel pannello Staff. La pagina di sospensione viene gestita con un pulsante dedicato.</div>
+<div class="list" id="qlist"></div></div>
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import {getDatabase,ref,set,push,onValue,remove,update} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBbIg0TWEdSs3hid2xaP7tBkrytqcIGDM0",
   authDomain: "linea-murano-display.firebaseapp.com",
@@ -49,37 +53,50 @@ const firebaseConfig = {
   messagingSenderId: "1056543125469",
   appId: "1:1056543125469:web:464ec5e1c93f53f5fb1034"
 };
-const app=initializeApp(firebaseConfig), db=getDatabase(app);
+const app=initializeApp(firebaseConfig),db=getDatabase(app);
+const SUSPEND="https://lineamuranoart.github.io/Display-Control/suspension.html";
+const pagesRef=ref(db,"pages"),quickRef=ref(db,"quickButtons");
 const defaults={
  timer15:{name:"Timer 15",url:"https://lineamuranoart.github.io/timer15/"},
- timer20:{name:"Timer 20",url:"https://lineamuranoart.github.io/timer20/"}
+ timer20:{name:"Timer 20",url:"https://lineamuranoart.github.io/timer20/"},
+ demo15:{name:"Demonstration 15",url:"https://www.lineamuranoart.com/15/"},
+ suspend:{name:"Dimostrazione sospesa",url:SUSPEND}
 };
-const pagesRef=ref(db,"pages");
-onValue(pagesRef,snap=>{
- let pages=snap.val();
- if(!pages){ set(pagesRef,defaults); pages=defaults; }
- for(const id of ["sel1","sel2"]){
-  const el=document.getElementById(id); el.innerHTML="";
-  Object.entries(pages||{}).forEach(([key,p])=>{
-   const o=document.createElement("option"); o.value=p.url; o.textContent=p.name; el.appendChild(o);
-  });
- }
-});
-function watchDisplay(name,statusId){
- onValue(ref(db,"displays/"+name),snap=>{
-  const v=snap.val(); document.getElementById(statusId).innerHTML=v?.mode==="standby"?
-   'Stato: <span>STANDBY</span>':'Stato: <span class="on">'+(v?.name||"ATTIVO")+'</span>';
- });
+const quickDefaults={
+ demo15:{name:"DEMONSTRATION 15",url:"https://www.lineamuranoart.com/15/"},
+ timer15:{name:"TIMER 15",url:"https://lineamuranoart.github.io/timer15/"},
+ timer20:{name:"TIMER 20",url:"https://lineamuranoart.github.io/timer20/"}
+};
+let pages={},quick={};
+
+onValue(pagesRef,s=>{pages=s.val()||{};if(!Object.keys(pages).length){set(pagesRef,defaults);return;}renderPages();});
+onValue(quickRef,s=>{quick=s.val()||{};if(!Object.keys(quick).length){set(quickRef,quickDefaults);return;}renderQuick();});
+
+function renderPages(){
+ ["sel1","sel2"].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML="";Object.entries(pages).forEach(([k,p])=>{const o=document.createElement("option");o.value=k;o.textContent=p.name;el.appendChild(o);});if([...el.options].some(o=>o.value===old))el.value=old;});
+ const list=document.getElementById("plist");list.innerHTML="";
+ Object.entries(pages).forEach(([k,p])=>{const d=document.createElement("div");d.className="item";
+ d.innerHTML=`<b>${p.name}</b><span class="small">${p.url}</span><button class="blue">MODIFICA</button><button class="standby">ELIMINA</button>`;
+ d.children[2].onclick=()=>editPage(k,p);d.children[3].onclick=()=>{if(confirm("Eliminare "+p.name+"?"))remove(ref(db,"pages/"+k));};list.appendChild(d);});
 }
-watchDisplay("display1","status1"); watchDisplay("display2","status2");
-window.applyPage=(display,selectId)=>{
- const sel=document.getElementById(selectId);
- set(ref(db,"displays/"+display),{mode:"page",name:sel.options[sel.selectedIndex]?.text||"Pagina",url:sel.value,updatedAt:Date.now()});
-};
-window.standby=(display)=>set(ref(db,"displays/"+display),{mode:"standby",updatedAt:Date.now()});
-window.addPage=()=>{
- const name=document.getElementById("pageName").value.trim(), url=document.getElementById("pageUrl").value.trim();
- if(!name||!url)return alert("Inserisci nome e URL");
- const r=push(pagesRef); set(r,{name,url}); document.getElementById("pageName").value=""; document.getElementById("pageUrl").value="";
-};
+function renderQuick(){
+ [["q1","display1"],["q2","display2"]].forEach(([id,disp])=>{const box=document.getElementById(id);box.innerHTML="";
+ Object.values(quick).forEach(q=>{const b=document.createElement("button");b.className="quick";b.textContent=q.name;b.onclick=()=>send(disp,q.name,q.url);box.appendChild(b);});
+ const s=document.createElement("button");s.className="quick suspend";s.textContent="SOSPENDI DIMOSTRAZIONE";s.onclick=()=>send(disp,"Dimostrazione sospesa",SUSPEND);box.appendChild(s);});
+ const list=document.getElementById("qlist");list.innerHTML="";
+ Object.entries(quick).forEach(([k,q])=>{const d=document.createElement("div");d.className="item";
+ d.innerHTML=`<b>${q.name}</b><span class="small">${q.url}</span><button class="blue">MODIFICA</button><button class="standby">ELIMINA</button>`;
+ d.children[2].onclick=()=>editQuick(k,q);d.children[3].onclick=()=>{if(confirm("Eliminare "+q.name+"?"))remove(ref(db,"quickButtons/"+k));};list.appendChild(d);});
+}
+window.addPage=()=>{const n=pname.value.trim(),u=purl.value.trim();if(!n||!u)return alert("Inserisci nome e URL");set(push(pagesRef),{name:n,url:u});pname.value=purl.value="";};
+window.addQuick=()=>{const n=qname.value.trim(),u=qurl.value.trim();if(!n||!u)return alert("Inserisci nome e URL");set(push(quickRef),{name:n,url:u});qname.value=qurl.value="";};
+function editPage(k,p){const n=prompt("Nome",p.name);if(n===null)return;const u=prompt("URL",p.url);if(u===null)return;update(ref(db,"pages/"+k),{name:n,url:u});}
+function editQuick(k,q){const n=prompt("Nome",q.name);if(n===null)return;const u=prompt("URL",q.url);if(u===null)return;update(ref(db,"quickButtons/"+k),{name:n,url:u});}
+function send(d,name,url){set(ref(db,"displays/"+d),{mode:"page",name,url,updatedAt:Date.now()});}
+window.applySelected=(d,id)=>{const p=pages[document.getElementById(id).value];if(p)send(d,p.name,p.url);};
+window.standby=d=>set(ref(db,"displays/"+d),{mode:"standby",updatedAt:Date.now()});
+window.allStandby=()=>{standby("display1");standby("display2");};
+window.allSuspend=()=>{send("display1","Dimostrazione sospesa",SUSPEND);send("display2","Dimostrazione sospesa",SUSPEND);};
+function watch(d,id){onValue(ref(db,"displays/"+d),s=>{const v=s.val();document.getElementById(id).innerHTML=v?.mode==="standby"?"Stato: STANDBY":`Stato: <b>${v?.name||"—"}</b>`;});}
+watch("display1","st1");watch("display2","st2");
 </script></body></html>
