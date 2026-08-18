@@ -13,12 +13,114 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
 .form3{display:grid;grid-template-columns:1fr 2fr 120px;gap:10px}.list{margin-top:14px}.item{display:grid;grid-template-columns:1fr 2fr 100px 100px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #252b31}.small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .topbuttons{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 @media(max-width:820px){.grid,.row,.form3,.item{grid-template-columns:1fr}}
-.quick{min-height:78px;font-size:16px}</style></head><body>
+.quick{min-height:78px;font-size:16px}
+.preview-section{
+    margin-top:22px;
+}
+.preview-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+}
+.preview-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+.preview-card{
+    background:#0d1013;
+    border:1px solid #2c3239;
+    border-radius:14px;
+    padding:12px;
+}
+.preview-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+    font-size:13px;
+    letter-spacing:.08em;
+}
+.preview-live{
+    color:#ff4b42;
+    font-weight:700;
+}
+.preview-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio:16 / 9;
+    overflow:hidden;
+    border-radius:10px;
+    background:#000;
+    border:1px solid #252b31;
+}
+.preview-frame iframe{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    border:0;
+    background:#000;
+}
+.preview-hidden .preview-grid{
+    display:none;
+}
+@media(max-width:820px){
+    .preview-grid{grid-template-columns:1fr}
+}
+
+</style></head><body>
 <div class="wrap"><div class="brand">LINEA MURANO ART</div><div class="sub">DISPLAY CONTROL · STAFF</div>
 <div class="grid">
 <div class="panel"><h2>DISPLAY 1</h2><div class="status" id="s1">Stato: —</div><div class="quickgrid" id="b1"></div><button class="quick standby" style="width:100%;margin-top:10px" onclick="standby('display1')">STANDBY</button></div>
 <div class="panel"><h2>DISPLAY 2</h2><div class="status" id="s2">Stato: —</div><div class="quickgrid" id="b2"></div><button class="quick standby" style="width:100%;margin-top:10px" onclick="standby('display2')">STANDBY</button></div>
+
 </div></div>
+
+<div class="panel preview-section" id="previewSection">
+    <div class="preview-toolbar">
+        <div>
+            <h2 style="margin:0">LIVE PREVIEW</h2>
+            <div class="small">Anteprima delle pagine inviate ai due display</div>
+        </div>
+        <button class="blue" id="togglePreview">NASCONDI PREVIEW</button>
+    </div>
+
+    <div class="preview-grid">
+        <div class="preview-card">
+            <div class="preview-head">
+                <span>DISPLAY 1 · <span id="pvName1">—</span></span>
+                <span class="preview-live">● LIVE</span>
+            </div>
+            <div class="preview-frame">
+                <iframe
+                    src="display1.html"
+                    title="Preview Display 1"
+                    allow="autoplay; fullscreen">
+                </iframe>
+            </div>
+        </div>
+
+        <div class="preview-card">
+            <div class="preview-head">
+                <span>DISPLAY 2 · <span id="pvName2">—</span></span>
+                <span class="preview-live">● LIVE</span>
+            </div>
+            <div class="preview-frame">
+                <iframe
+                    src="display2.html"
+                    title="Preview Display 2"
+                    allow="autoplay; fullscreen">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import {getDatabase,ref,set,onValue} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
@@ -36,6 +138,19 @@ function send(d,name,url){set(ref(db,"displays/"+d),{mode:"page",name,url,update
 function render(id,d,q){const b=document.getElementById(id);b.innerHTML="";Object.values(q||{}).forEach(x=>{const bt=document.createElement("button");bt.className="quick";bt.textContent=x.name;bt.onclick=()=>send(d,x.name,x.url);b.appendChild(bt);});const s=document.createElement("button");s.className="quick suspend";s.textContent="SOSPENDI DIMOSTRAZIONE";s.onclick=()=>send(d,"Dimostrazione sospesa",SUSPEND);b.appendChild(s);}
 onValue(ref(db,"quickButtons"),s=>{render("b1","display1",s.val());render("b2","display2",s.val());});
 window.standby=d=>set(ref(db,"displays/"+d),{mode:"standby",updatedAt:Date.now()});
-function watch(d,id){onValue(ref(db,"displays/"+d),s=>{const v=s.val();document.getElementById(id).textContent="Stato: "+(v?.mode==="standby"?"STANDBY":(v?.name||"—"));});}
-watch("display1","s1");watch("display2","s2");
+function watch(d,id,previewId){onValue(ref(db,"displays/"+d),s=>{
+ const v=s.val();
+ const name=v?.mode==="standby"?"STANDBY":(v?.name||"—");
+ document.getElementById(id).textContent="Stato: "+name;
+ document.getElementById(previewId).textContent=name;
+});}
+watch("display1","s1","pvName1");
+watch("display2","s2","pvName2");
+
+const previewSection=document.getElementById("previewSection");
+const togglePreview=document.getElementById("togglePreview");
+togglePreview.addEventListener("click",()=>{
+ const hidden=previewSection.classList.toggle("preview-hidden");
+ togglePreview.textContent=hidden?"MOSTRA PREVIEW":"NASCONDI PREVIEW";
+});
 </script></body></html>
