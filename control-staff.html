@@ -97,7 +97,8 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
             </div>
             <div class="preview-frame">
                 <iframe
-                    src="display1.html"
+                    id="preview1"
+                    src="about:blank"
                     title="Preview Display 1"
                     allow="autoplay; fullscreen">
                 </iframe>
@@ -111,7 +112,8 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
             </div>
             <div class="preview-frame">
                 <iframe
-                    src="display2.html"
+                    id="preview2"
+                    src="about:blank"
                     title="Preview Display 2"
                     allow="autoplay; fullscreen">
                 </iframe>
@@ -138,14 +140,45 @@ function send(d,name,url){set(ref(db,"displays/"+d),{mode:"page",name,url,update
 function render(id,d,q){const b=document.getElementById(id);b.innerHTML="";Object.values(q||{}).forEach(x=>{const bt=document.createElement("button");bt.className="quick";bt.textContent=x.name;bt.onclick=()=>send(d,x.name,x.url);b.appendChild(bt);});const s=document.createElement("button");s.className="quick suspend";s.textContent="SOSPENDI DIMOSTRAZIONE";s.onclick=()=>send(d,"Dimostrazione sospesa",SUSPEND);b.appendChild(s);}
 onValue(ref(db,"quickButtons"),s=>{render("b1","display1",s.val());render("b2","display2",s.val());});
 window.standby=d=>set(ref(db,"displays/"+d),{mode:"standby",updatedAt:Date.now()});
-function watch(d,id,previewId){onValue(ref(db,"displays/"+d),s=>{
- const v=s.val();
- const name=v?.mode==="standby"?"STANDBY":(v?.name||"—");
- document.getElementById(id).textContent="Stato: "+name;
- document.getElementById(previewId).textContent=name;
-});}
-watch("display1","s1","pvName1");
-watch("display2","s2","pvName2");
+const previewCurrent = {
+    display1:"",
+    display2:""
+};
+
+function previewUrl(url){
+    if(!url) return "about:blank";
+
+    const separator = url.includes("?") ? "&" : "?";
+    return url + separator + "preview=" + Date.now();
+}
+
+function watch(d,id,previewId,iframeId){
+    onValue(ref(db,"displays/"+d),s=>{
+        const v=s.val();
+        const name=v?.mode==="standby"?"STANDBY":(v?.name||"—");
+
+        document.getElementById(id).textContent="Stato: "+name;
+        document.getElementById(previewId).textContent=name;
+
+        const frame=document.getElementById(iframeId);
+
+        if(v?.mode==="standby" || !v?.url){
+            if(previewCurrent[d] !== "STANDBY"){
+                previewCurrent[d]="STANDBY";
+                frame.src="about:blank";
+            }
+            return;
+        }
+
+        if(previewCurrent[d] !== v.url){
+            previewCurrent[d]=v.url;
+            frame.src=previewUrl(v.url);
+        }
+    });
+}
+
+watch("display1","s1","pvName1","preview1");
+watch("display2","s2","pvName2","preview2");
 
 const previewSection=document.getElementById("previewSection");
 const togglePreview=document.getElementById("togglePreview");
