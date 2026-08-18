@@ -72,6 +72,19 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
     .preview-grid{grid-template-columns:1fr}
 }
 
+
+.regia-timer{
+    margin-left:auto;
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:.08em;
+    color:#f5f5f5;
+    font-variant-numeric:tabular-nums;
+}
+.regia-timer .colon{
+    color:#ff4b42;
+}
+
 </style></head><body>
 <div class="wrap"><div class="brand">LINEA MURANO ART</div><div class="sub">DISPLAY CONTROL · STAFF</div>
 <div class="grid">
@@ -93,6 +106,7 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
         <div class="preview-card">
             <div class="preview-head">
                 <span>DISPLAY 1 · <span id="pvName1">—</span></span>
+                <span class="regia-timer" id="regiaTimer1">--:--</span>
                 <span class="preview-live">● LIVE</span>
             </div>
             <div class="preview-frame">
@@ -108,6 +122,7 @@ button{cursor:pointer;font-weight:700}.quickgrid{display:grid;grid-template-colu
         <div class="preview-card">
             <div class="preview-head">
                 <span>DISPLAY 2 · <span id="pvName2">—</span></span>
+                <span class="regia-timer" id="regiaTimer2">--:--</span>
                 <span class="preview-live">● LIVE</span>
             </div>
             <div class="preview-frame">
@@ -157,6 +172,12 @@ function watch(d,id,previewId,iframeId){
         const v=s.val();
         const name=v?.mode==="standby"?"STANDBY":(v?.name||"—");
 
+        displayModes[d] = {
+            name:v?.name||"",
+            url:v?.url||"",
+            mode:v?.mode||""
+        };
+
         document.getElementById(id).textContent="Stato: "+name;
         document.getElementById(previewId).textContent=name;
 
@@ -179,6 +200,81 @@ function watch(d,id,previewId,iframeId){
 
 watch("display1","s1","pvName1","preview1");
 watch("display2","s2","pvName2","preview2");
+
+
+let serverOffset = 0;
+
+onValue(ref(db,".info/serverTimeOffset"),snap=>{
+    const v=snap.val();
+    if(typeof v === "number"){
+        serverOffset = v;
+    }
+});
+
+const displayModes = {
+    display1:{name:"",url:"",mode:""},
+    display2:{name:"",url:"",mode:""}
+};
+
+function calcCountdownFor(name, url){
+    const now = new Date(Date.now() + serverOffset);
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+
+    const text = ((name||"") + " " + (url||"")).toLowerCase();
+
+    let cycle = 15;
+    if(text.includes("20")){
+        cycle = 20;
+    }
+
+    let nextMinute;
+    if(cycle === 20){
+        if(m < 20) nextMinute = 20;
+        else if(m < 40) nextMinute = 40;
+        else nextMinute = 60;
+    }else{
+        if(m < 15) nextMinute = 15;
+        else if(m < 30) nextMinute = 30;
+        else if(m < 45) nextMinute = 45;
+        else nextMinute = 60;
+    }
+
+    let remaining = ((nextMinute - m) * 60) - s;
+    if(remaining <= 0){
+        remaining = cycle * 60;
+    }
+
+    const mm = Math.floor(remaining / 60);
+    const ss = remaining % 60;
+
+    return String(mm).padStart(2,"0") + ":" + String(ss).padStart(2,"0");
+}
+
+function updateRegiaTimers(){
+    for(const [d,id] of [["display1","regiaTimer1"],["display2","regiaTimer2"]]){
+        const el=document.getElementById(id);
+        const v=displayModes[d];
+
+        if(!el) continue;
+
+        if(v.mode==="standby"){
+            el.textContent="STANDBY";
+            continue;
+        }
+
+        const text=((v.name||"")+" "+(v.url||"")).toLowerCase();
+
+        if(text.includes("timer") || text.includes("live") || text.includes("demonstration")){
+            el.textContent=calcCountdownFor(v.name,v.url);
+        }else{
+            el.textContent="—";
+        }
+    }
+}
+
+setInterval(updateRegiaTimers,250);
+updateRegiaTimers();
 
 const previewSection=document.getElementById("previewSection");
 const togglePreview=document.getElementById("togglePreview");
