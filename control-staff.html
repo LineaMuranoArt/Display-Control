@@ -167,6 +167,11 @@ function previewUrl(url){
     return url + separator + "preview=" + Date.now();
 }
 
+const displayModes = {
+    display1:{name:"",url:"",mode:""},
+    display2:{name:"",url:"",mode:""}
+};
+
 function watch(d,id,previewId,iframeId){
     onValue(ref(db,"displays/"+d),s=>{
         const v=s.val();
@@ -191,8 +196,9 @@ function watch(d,id,previewId,iframeId){
             return;
         }
 
-        if(previewCurrent[d] !== v.url){
-            previewCurrent[d]=v.url;
+        const command = JSON.stringify([v.url, v.updatedAt || null]);
+        if(previewCurrent[d] !== command){
+            previewCurrent[d]=command;
             frame.src=previewUrl(v.url);
         }
     });
@@ -211,10 +217,7 @@ onValue(ref(db,".info/serverTimeOffset"),snap=>{
     }
 });
 
-const displayModes = {
-    display1:{name:"",url:"",mode:""},
-    display2:{name:"",url:"",mode:""}
-};
+
 
 function calcCountdownFor(name, url){
     const now = new Date(Date.now() + serverOffset);
