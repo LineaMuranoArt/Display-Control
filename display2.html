@@ -18,11 +18,28 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig),db=getDatabase(app);
 const DISPLAY_ID="display2";
 const screen=document.getElementById("screen"), standby=document.getElementById("standby");
-let current="";
+let currentCommand="";
+function displayUrl(url){
+ // This public landing page redirects to the same player. Load it directly.
+ if(/^https:\/\/www\.lineamuranoart\.com\/15\/?(?:[?#].*)?$/.test(url)){
+  return "https://lineamuranoart.github.io/murano-live15/?v=10";
+ }
+ return url;
+}
 onValue(ref(db,"displays/"+DISPLAY_ID),snap=>{
  const v=snap.val();
- if(!v||v.mode==="standby"){screen.style.display="none";standby.style.display="flex";return;}
+ if(!v||v.mode==="standby"){
+  screen.style.display="none";standby.style.display="flex";
+  if(currentCommand || screen.getAttribute("src")!=="about:blank"){screen.src="about:blank";}
+  currentCommand="";
+  return;
+ }
+ if(!v.url){return;}
  standby.style.display="none";screen.style.display="block";
- if(v.url && v.url!==current){current=v.url;screen.src=v.url;}
+ const command=JSON.stringify([v.url,v.updatedAt || null]);
+ if(command!==currentCommand){
+  currentCommand=command;
+  screen.src=displayUrl(v.url);
+ }
 });
 </script></body></html>
